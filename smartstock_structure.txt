@@ -1,0 +1,530 @@
+# SmartStock AI - Production Project Structure
+
+```
+smartstock/
+│
+├── .github/
+│   └── workflows/
+│       ├── ci.yml                          # GitHub Actions CI/CD
+│       ├── deploy-staging.yml
+│       └── deploy-production.yml
+│
+├── backend/                                # Django Backend
+│   ├── manage.py
+│   ├── requirements/
+│   │   ├── base.txt                       # Shared dependencies
+│   │   ├── development.txt                # Dev-only (extends base)
+│   │   ├── production.txt                 # Prod-only (extends base)
+│   │   └── testing.txt                    # Test dependencies
+│   │
+│   ├── config/                            # Project configuration
+│   │   ├── __init__.py
+│   │   ├── asgi.py                        # ASGI entry point (WebSockets)
+│   │   ├── wsgi.py                        # WSGI entry point
+│   │   ├── celery.py                      # Celery configuration
+│   │   ├── urls.py                        # Root URL configuration
+│   │   │
+│   │   └── settings/
+│   │       ├── __init__.py
+│   │       ├── base.py                    # Base settings
+│   │       ├── development.py             # Local development
+│   │       ├── production.py              # Production settings
+│   │       ├── staging.py                 # Staging environment
+│   │       └── testing.py                 # Test settings
+│   │
+│   ├── apps/                              # Django applications
+│   │   │
+│   │   ├── accounts/                      # User management
+│   │   │   ├── __init__.py
+│   │   │   ├── admin.py
+│   │   │   ├── apps.py
+│   │   │   ├── models.py                  # User, Tenant, UserProfile
+│   │   │   ├── serializers.py             # DRF serializers
+│   │   │   ├── views.py                   # API views
+│   │   │   ├── urls.py
+│   │   │   ├── permissions.py             # Custom permissions
+│   │   │   ├── managers.py                # Custom model managers
+│   │   │   ├── signals.py                 # Django signals
+│   │   │   ├── tests/
+│   │   │   │   ├── __init__.py
+│   │   │   │   ├── test_models.py
+│   │   │   │   ├── test_views.py
+│   │   │   │   └── test_serializers.py
+│   │   │   └── migrations/
+│   │   │
+│   │   ├── products/                      # Product catalog
+│   │   │   ├── __init__.py
+│   │   │   ├── admin.py
+│   │   │   ├── apps.py
+│   │   │   ├── models.py                  # Product, Category, Supplier
+│   │   │   ├── serializers.py
+│   │   │   ├── views.py
+│   │   │   ├── urls.py
+│   │   │   ├── filters.py                 # Django-filter classes
+│   │   │   ├── validators.py              # Custom validators
+│   │   │   ├── services.py                # Business logic layer
+│   │   │   ├── tasks.py                   # Celery tasks
+│   │   │   ├── tests/
+│   │   │   │   ├── __init__.py
+│   │   │   │   ├── factories.py           # Factory Boy factories
+│   │   │   │   ├── test_models.py
+│   │   │   │   ├── test_views.py
+│   │   │   │   ├── test_services.py
+│   │   │   │   └── test_tasks.py
+│   │   │   └── migrations/
+│   │   │
+│   │   ├── inventory/                     # Stock management
+│   │   │   ├── __init__.py
+│   │   │   ├── admin.py
+│   │   │   ├── apps.py
+│   │   │   ├── models.py                  # Inventory, Transaction, Location
+│   │   │   ├── serializers.py
+│   │   │   ├── views.py
+│   │   │   ├── urls.py
+│   │   │   ├── services.py                # Inventory business logic
+│   │   │   ├── tasks.py                   # Stock check tasks
+│   │   │   ├── validators.py
+│   │   │   ├── tests/
+│   │   │   └── migrations/
+│   │   │
+│   │   ├── computer_vision/               # CV services
+│   │   │   ├── __init__.py
+│   │   │   ├── admin.py
+│   │   │   ├── apps.py
+│   │   │   ├── models.py                  # ProductImage, ImageAnalysis
+│   │   │   ├── serializers.py
+│   │   │   ├── views.py
+│   │   │   ├── urls.py
+│   │   │   │
+│   │   │   ├── services/                  # CV service layer
+│   │   │   │   ├── __init__.py
+│   │   │   │   ├── base.py                # Base CV service
+│   │   │   │   ├── barcode_scanner.py     # Barcode detection
+│   │   │   │   ├── ocr_service.py         # OCR processing
+│   │   │   │   ├── image_analyzer.py      # GPT-4 Vision
+│   │   │   │   └── similarity_search.py   # Visual similarity
+│   │   │   │
+│   │   │   ├── utils.py                   # CV utility functions
+│   │   │   ├── constants.py               # CV constants
+│   │   │   ├── tests/
+│   │   │   │   ├── test_barcode.py
+│   │   │   │   ├── test_ocr.py
+│   │   │   │   └── fixtures/              # Test images
+│   │   │   └── migrations/
+│   │   │
+│   │   ├── ai_services/                   # Generative AI
+│   │   │   ├── __init__.py
+│   │   │   ├── admin.py
+│   │   │   ├── apps.py
+│   │   │   ├── models.py                  # ChatMessage, AIContent, RAGDocument
+│   │   │   ├── serializers.py
+│   │   │   ├── views.py
+│   │   │   ├── urls.py
+│   │   │   │
+│   │   │   ├── services/
+│   │   │   │   ├── __init__.py
+│   │   │   │   ├── openai_client.py       # OpenAI wrapper
+│   │   │   │   ├── description_generator.py
+│   │   │   │   ├── chatbot.py             # RAG chatbot
+│   │   │   │   ├── insights_generator.py
+│   │   │   │   └── rag_service.py         # RAG implementation
+│   │   │   │
+│   │   │   ├── prompts.py                 # Prompt templates
+│   │   │   ├── embeddings.py              # Vector embeddings
+│   │   │   ├── consumers.py               # WebSocket consumers
+│   │   │   ├── tests/
+│   │   │   └── migrations/
+│   │   │
+│   │   ├── ml_services/                   # Machine Learning
+│   │   │   ├── __init__.py
+│   │   │   ├── admin.py
+│   │   │   ├── apps.py
+│   │   │   ├── models.py                  # MLPrediction, ForecastData, Anomaly
+│   │   │   ├── serializers.py
+│   │   │   ├── views.py
+│   │   │   ├── urls.py
+│   │   │   │
+│   │   │   ├── services/
+│   │   │   │   ├── __init__.py
+│   │   │   │   ├── base_predictor.py      # Base ML service
+│   │   │   │   ├── demand_forecaster.py   # Prophet forecasting
+│   │   │   │   ├── anomaly_detector.py    # Isolation Forest
+│   │   │   │   └── reorder_optimizer.py   # Reorder logic
+│   │   │   │
+│   │   │   ├── ml_models/                 # Saved models
+│   │   │   │   ├── .gitkeep
+│   │   │   │   └── README.md              # Model versioning info
+│   │   │   │
+│   │   │   ├── training/                  # Training scripts
+│   │   │   │   ├── __init__.py
+│   │   │   │   ├── train_prophet.py
+│   │   │   │   └── train_anomaly.py
+│   │   │   │
+│   │   │   ├── tasks.py                   # ML Celery tasks
+│   │   │   ├── tests/
+│   │   │   └── migrations/
+│   │   │
+│   │   ├── notifications/                 # Alerts & notifications
+│   │   │   ├── __init__.py
+│   │   │   ├── admin.py
+│   │   │   ├── apps.py
+│   │   │   ├── models.py                  # Alert, NotificationPreference
+│   │   │   ├── serializers.py
+│   │   │   ├── views.py
+│   │   │   ├── urls.py
+│   │   │   ├── services.py                # Notification service
+│   │   │   ├── tasks.py                   # Email/SMS tasks
+│   │   │   ├── consumers.py               # WebSocket for real-time
+│   │   │   ├── channels.py                # Notification channels
+│   │   │   ├── tests/
+│   │   │   └── migrations/
+│   │   │
+│   │   ├── analytics/                     # Reporting & analytics
+│   │   │   ├── __init__.py
+│   │   │   ├── admin.py
+│   │   │   ├── apps.py
+│   │   │   ├── models.py                  # DailySummary, Report
+│   │   │   ├── serializers.py
+│   │   │   ├── views.py
+│   │   │   ├── urls.py
+│   │   │   ├── services.py                # Analytics logic
+│   │   │   ├── aggregators.py             # Data aggregation
+│   │   │   ├── exporters.py               # PDF/CSV/Excel export
+│   │   │   ├── tasks.py                   # Daily summary tasks
+│   │   │   ├── tests/
+│   │   │   └── migrations/
+│   │   │
+│   │   └── core/                          # Shared utilities
+│   │       ├── __init__.py
+│   │       ├── exceptions.py              # Custom exceptions
+│   │       ├── mixins.py                  # Reusable mixins
+│   │       ├── pagination.py              # Custom pagination
+│   │       ├── permissions.py             # Base permissions
+│   │       ├── renderers.py               # Custom renderers
+│   │       ├── utils.py                   # Utility functions
+│   │       ├── validators.py              # Shared validators
+│   │       └── middleware.py              # Custom middleware
+│   │
+│   ├── static/                            # Static files (collected)
+│   │   ├── admin/
+│   │   ├── css/
+│   │   ├── js/
+│   │   └── images/
+│   │
+│   ├── media/                             # User uploads
+│   │   ├── products/
+│   │   │   ├── images/
+│   │   │   └── temp/
+│   │   ├── reports/
+│   │   └── temp/
+│   │
+│   ├── templates/                         # Django templates
+│   │   ├── base.html
+│   │   ├── admin/
+│   │   │   └── custom_admin.html
+│   │   └── emails/
+│   │       ├── alert_notification.html
+│   │       └── report_generated.html
+│   │
+│   ├── scripts/                           # Management scripts
+│   │   ├── seed_data.py                   # Seed database
+│   │   ├── generate_test_data.py
+│   │   ├── backup_db.sh
+│   │   └── train_ml_models.py
+│   │
+│   ├── logs/                              # Application logs
+│   │   ├── .gitkeep
+│   │   └── README.md
+│   │
+│   ├── locale/                            # Internationalization
+│   │   ├── en/
+│   │   └── ro/
+│   │
+│   └── tests/                             # Integration tests
+│       ├── __init__.py
+│       ├── conftest.py                    # Pytest configuration
+│       ├── test_integration.py
+│       ├── test_api_workflow.py
+│       └── fixtures/
+│
+├── frontend/                              # React Frontend
+│   ├── public/
+│   │   ├── index.html
+│   │   ├── favicon.ico
+│   │   ├── logo192.png
+│   │   ├── logo512.png
+│   │   ├── manifest.json
+│   │   └── robots.txt
+│   │
+│   ├── src/
+│   │   ├── index.js                       # Entry point
+│   │   ├── App.js                         # Root component
+│   │   ├── App.css
+│   │   ├── index.css
+│   │   │
+│   │   ├── components/                    # Reusable components
+│   │   │   ├── common/
+│   │   │   │   ├── Button.jsx
+│   │   │   │   ├── Input.jsx
+│   │   │   │   ├── Modal.jsx
+│   │   │   │   ├── Card.jsx
+│   │   │   │   ├── Table.jsx
+│   │   │   │   ├── Loader.jsx
+│   │   │   │   └── ErrorBoundary.jsx
+│   │   │   │
+│   │   │   ├── layout/
+│   │   │   │   ├── Navbar.jsx
+│   │   │   │   ├── Sidebar.jsx
+│   │   │   │   ├── Footer.jsx
+│   │   │   │   └── Layout.jsx
+│   │   │   │
+│   │   │   ├── products/
+│   │   │   │   ├── ProductCard.jsx
+│   │   │   │   ├── ProductList.jsx
+│   │   │   │   ├── ProductForm.jsx
+│   │   │   │   ├── ProductFilter.jsx
+│   │   │   │   └── BulkImport.jsx
+│   │   │   │
+│   │   │   ├── inventory/
+│   │   │   │   ├── StockLevel.jsx
+│   │   │   │   ├── TransactionHistory.jsx
+│   │   │   │   ├── StockAdjustment.jsx
+│   │   │   │   └── LowStockAlert.jsx
+│   │   │   │
+│   │   │   ├── cv/
+│   │   │   │   ├── BarcodeScanner.jsx
+│   │   │   │   ├── ImageUpload.jsx
+│   │   │   │   ├── ImageAnalysis.jsx
+│   │   │   │   └── SimilarProducts.jsx
+│   │   │   │
+│   │   │   ├── ai/
+│   │   │   │   ├── Chatbot.jsx
+│   │   │   │   ├── ChatMessage.jsx
+│   │   │   │   ├── DescriptionGenerator.jsx
+│   │   │   │   └── Insights.jsx
+│   │   │   │
+│   │   │   ├── analytics/
+│   │   │   │   ├── Dashboard.jsx
+│   │   │   │   ├── SalesTrend.jsx
+│   │   │   │   ├── InventoryValue.jsx
+│   │   │   │   ├── TopProducts.jsx
+│   │   │   │   └── ReportExport.jsx
+│   │   │   │
+│   │   │   └── notifications/
+│   │   │       ├── AlertList.jsx
+│   │   │       ├── AlertItem.jsx
+│   │   │       └── NotificationSettings.jsx
+│   │   │
+│   │   ├── pages/                         # Page components
+│   │   │   ├── auth/
+│   │   │   │   ├── Login.jsx
+│   │   │   │   ├── Register.jsx
+│   │   │   │   ├── ForgotPassword.jsx
+│   │   │   │   └── Profile.jsx
+│   │   │   │
+│   │   │   ├── products/
+│   │   │   │   ├── ProductsPage.jsx
+│   │   │   │   ├── ProductDetail.jsx
+│   │   │   │   ├── CreateProduct.jsx
+│   │   │   │   └── EditProduct.jsx
+│   │   │   │
+│   │   │   ├── inventory/
+│   │   │   │   ├── InventoryPage.jsx
+│   │   │   │   ├── StockInPage.jsx
+│   │   │   │   ├── StockOutPage.jsx
+│   │   │   │   └── TransactionsPage.jsx
+│   │   │   │
+│   │   │   ├── analytics/
+│   │   │   │   ├── DashboardPage.jsx
+│   │   │   │   ├── ReportsPage.jsx
+│   │   │   │   └── InsightsPage.jsx
+│   │   │   │
+│   │   │   ├── cv/
+│   │   │   │   └── ScannerPage.jsx
+│   │   │   │
+│   │   │   ├── ai/
+│   │   │   │   └── ChatPage.jsx
+│   │   │   │
+│   │   │   └── NotFound.jsx
+│   │   │
+│   │   ├── hooks/                         # Custom React hooks
+│   │   │   ├── useAuth.js
+│   │   │   ├── useApi.js
+│   │   │   ├── useWebSocket.js
+│   │   │   ├── useLocalStorage.js
+│   │   │   ├── useDebounce.js
+│   │   │   └── usePagination.js
+│   │   │
+│   │   ├── services/                      # API services
+│   │   │   ├── api.js                     # Axios instance
+│   │   │   ├── authService.js
+│   │   │   ├── productService.js
+│   │   │   ├── inventoryService.js
+│   │   │   ├── cvService.js
+│   │   │   ├── aiService.js
+│   │   │   ├── analyticsService.js
+│   │   │   └── notificationService.js
+│   │   │
+│   │   ├── store/                         # State management (Redux/Zustand)
+│   │   │   ├── index.js
+│   │   │   ├── slices/
+│   │   │   │   ├── authSlice.js
+│   │   │   │   ├── productsSlice.js
+│   │   │   │   ├── inventorySlice.js
+│   │   │   │   └── notificationsSlice.js
+│   │   │   └── middleware.js
+│   │   │
+│   │   ├── utils/                         # Utility functions
+│   │   │   ├── constants.js
+│   │   │   ├── validators.js
+│   │   │   ├── formatters.js
+│   │   │   ├── helpers.js
+│   │   │   └── errorHandler.js
+│   │   │
+│   │   ├── styles/                        # Global styles
+│   │   │   ├── variables.css
+│   │   │   ├── mixins.css
+│   │   │   └── globals.css
+│   │   │
+│   │   └── assets/                        # Static assets
+│   │       ├── images/
+│   │       ├── icons/
+│   │       └── fonts/
+│   │
+│   ├── .env.example
+│   ├── .env.development
+│   ├── .env.production
+│   ├── .gitignore
+│   ├── package.json
+│   ├── package-lock.json
+│   ├── jsconfig.json
+│   ├── .eslintrc.js
+│   ├── .prettierrc
+│   └── README.md
+│
+├── docker/                                # Docker configuration
+│   ├── backend/
+│   │   ├── Dockerfile
+│   │   ├── Dockerfile.dev
+│   │   └── entrypoint.sh
+│   │
+│   ├── frontend/
+│   │   ├── Dockerfile
+│   │   ├── Dockerfile.dev
+│   │   └── nginx.conf
+│   │
+│   ├── nginx/
+│   │   ├── Dockerfile
+│   │   ├── nginx.conf
+│   │   └── ssl/
+│   │
+│   └── postgres/
+│       └── init.sql
+│
+├── infrastructure/                        # IaC & deployment
+│   ├── terraform/
+│   │   ├── main.tf
+│   │   ├── variables.tf
+│   │   ├── outputs.tf
+│   │   ├── modules/
+│   │   │   ├── vpc/
+│   │   │   ├── ec2/
+│   │   │   ├── rds/
+│   │   │   └── s3/
+│   │   └── environments/
+│   │       ├── dev/
+│   │       ├── staging/
+│   │       └── production/
+│   │
+│   ├── ansible/
+│   │   ├── playbooks/
+│   │   │   ├── deploy.yml
+│   │   │   └── rollback.yml
+│   │   ├── inventory/
+│   │   └── roles/
+│   │
+│   └── kubernetes/                        # If using K8s
+│       ├── deployments/
+│       ├── services/
+│       ├── configmaps/
+│       └── secrets/
+│
+├── docs/                                  # Documentation
+│   ├── README.md
+│   ├── ARCHITECTURE.md
+│   ├── API.md
+│   ├── DEPLOYMENT.md
+│   ├── CONTRIBUTING.md
+│   ├── CHANGELOG.md
+│   ├── diagrams/
+│   │   ├── architecture.png
+│   │   ├── database_schema.png
+│   │   └── flow_diagrams.png
+│   └── api/
+│       └── openapi.yaml
+│
+├── .gitignore
+├── .env.example
+├── .dockerignore
+├── docker-compose.yml                     # Development
+├── docker-compose.prod.yml                # Production
+├── docker-compose.test.yml                # Testing
+├── Makefile                               # Common commands
+├── README.md                              # Main README
+├── LICENSE
+└── pyproject.toml                         # Python project config (or setup.py)
+```
+
+## Key Conventions & Best Practices
+
+### 1. **Backend Structure**
+- **Apps are feature-focused**: Each Django app handles one domain (products, inventory, etc.)
+- **Services layer**: Business logic separated from views in `services.py`
+- **Tasks for async**: Celery tasks in `tasks.py` for background jobs
+- **Tests per app**: Keep tests close to the code they test
+- **Consistent naming**: `models.py`, `views.py`, `serializers.py`, `urls.py`
+
+### 2. **Frontend Structure**
+- **Components by feature**: Group related components together
+- **Pages for routes**: Each route gets a page component
+- **Custom hooks**: Reusable logic extracted to hooks
+- **Service layer**: API calls centralized in services
+- **State management**: Redux/Zustand slices by feature
+
+### 3. **Configuration Management**
+- **Settings per environment**: `base.py`, `development.py`, `production.py`
+- **Environment variables**: Never commit `.env` files
+- **Requirements split**: Base, dev, prod, testing dependencies
+
+### 4. **Docker Setup**
+- **Multi-stage builds**: Optimize image sizes
+- **Separate Dockerfiles**: Dev vs prod configurations
+- **Docker Compose**: Easy local development
+
+### 5. **Testing**
+- **Unit tests per app**: Test models, serializers, views
+- **Integration tests**: Test full workflows
+- **Fixtures**: Reusable test data
+- **Factory Boy**: Generate test objects
+
+### 6. **DevOps**
+- **CI/CD pipelines**: Automated testing and deployment
+- **IaC with Terraform**: Infrastructure as code
+- **Ansible for provisioning**: Server configuration
+- **Separate environments**: Dev, staging, production
+
+### 7. **Documentation**
+- **API documentation**: OpenAPI/Swagger
+- **Architecture diagrams**: Visual system design
+- **Deployment guide**: Step-by-step instructions
+- **Changelog**: Track changes per version
+
+## Next Steps
+
+1. **Initialize project**: `django-admin startproject config backend/`
+2. **Create React app**: `npx create-react-app frontend`
+3. **Set up Docker**: Start with `docker-compose.yml`
+4. **Version control**: Initialize git, create `.gitignore`
+5. **Start building**: Begin with `accounts` and `products` apps
+
+This structure will scale with your project and looks professional for portfolio/production use.
